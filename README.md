@@ -12,11 +12,17 @@
 
 ### 方式一：直接和 Agent 对话安装（推荐）
 
-打开你常用的任意 Coding Agent，直接发送下面这句话：
+打开任意 Coding Agent，按需要发送其中一句即可：
 
-```text
-请帮我从 https://github.com/INWLY/agent-memory 安装 skills/agent-memory/ 到本机的用户级全局 skills 目录，让 Antigravity、Codex、Claude Code 等常用 Agent 在任意项目中都能识别到 agent-memory。
-```
+- **安装到通用用户级目录（推荐，多 Agent 共用）**：
+  ```text
+  请从 https://github.com/INWLY/agent-memory 安装 skills/agent-memory/，安装到 ~/.agents/skills/agent-memory/ 用户级目录
+  ```
+
+- **仅安装到当前 Agent 的目录**：
+  ```text
+  请从 https://github.com/INWLY/agent-memory 安装 skills/agent-memory/，安装到当前agent的 skills 目录
+  ```
 
 ### 方式二：CLI 一键全局安装
 
@@ -24,15 +30,17 @@
 npx skills add INWLY/agent-memory -g
 ```
 
-### 方式三：手动复制到用户级目录
+### 方式三：手动复制安装
 
-将 `skills/agent-memory/` 复制到对应客户端的用户级目录（完成后新开对话生效）：
+将 `skills/agent-memory/` 复制到以下对应目录（完成后新开对话生效）：
 
-| Agent | 用户级全局路径 |
+| 安装目标 | 目标路径 |
 | :--- | :--- |
+| **通用用户级目录（推荐）** | `~/.agents/skills/agent-memory/` |
 | **Antigravity** | `~/.gemini/config/skills/agent-memory/` |
-| **Codex** | `~/.agents/skills/agent-memory/`（或 `~/.codex/skills/agent-memory/`） |
+| **Codex** | `~/.codex/skills/agent-memory/`（或 `~/.agents/skills/agent-memory/`） |
 | **Claude Code** | `~/.claude/skills/agent-memory/` |
+| **安装到本项目下** | `<project-root>/.agents/skills/agent-memory/`（随当前仓库共享） |
 | **其他 Agent** | 支持 Agent Skills 标准的工具（如 Gemini CLI、Pi 等）通常支持 `~/.agents/skills/agent-memory/` |
 
 ---
