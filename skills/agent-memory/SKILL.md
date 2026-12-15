@@ -1,9 +1,9 @@
 ---
-name: shared-memory
+name: agent-memory
 description: Lightweight, vendor-neutral Markdown project memory under agent-memory/ so any new agent can read a few short files and immediately resume work. Use when starting substantive work to restore context, initializing memory (init memory, initialize memory, 初始化记忆, 创建项目记忆), updating/handing off after meaningful tasks, decisions, fixes, or experiments (update memory, 更新记忆, 交接), or consolidating memory (consolidate memory, clean memory, 整理记忆, 压缩记忆).
 ---
 
-# Shared Memory Skill
+# Agent Memory Skill
 
 Keep a minimal, vendor-neutral project memory in plain Markdown at `<project-root>/agent-memory/`. No databases, MCP servers, background services, hooks, or scripts.
 
