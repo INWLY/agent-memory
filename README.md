@@ -2,7 +2,7 @@
 
 一个遵循 **Agent Skills** 开放标准的纯指令型（Instruction-only）跨厂商项目共享记忆 Skill。所有运行规则集中在 [`skills/agent-memory/SKILL.md`](skills/agent-memory/SKILL.md)，不依赖数据库、MCP Server、后台服务、Hooks 或任何厂商专属机制。
 
-**核心目标**：让一个从未参与过该项目的 AI Agent，只需读取有限的几份 Markdown 文件（默认 `WORKING.md` + `PROJECT.md`），就能准确理解项目当前状态并无缝继续工作。
+**核心目标**：让一个从未参与过该项目的 AI Agent，只需读取有限的 2 份短 Markdown 文件（默认 `WORKING.md` + `PROJECT.md`，合计 ≤ 8,500 字符），就能准确理解项目当前状态并无缝继续工作。
 
 ---
 
@@ -52,10 +52,11 @@ npx skills add INWLY/agent-memory -g
 | 使用场景 | 你可以怎么说 | Agent 会做什么 |
 | :--- | :--- | :--- |
 | **首次初始化记忆** | `初始化记忆` / `init memory` / `创建项目记忆` | 分析项目文档、代码结构、配置与当前对话，在项目根目录生成 `agent-memory/`（不覆盖已有记忆）。 |
-| **新 Agent 接手 / 开工恢复** | 直接下达实质性开发任务，或说 `用 agent-memory 恢复上下文，然后继续……` | 默认只读 `WORKING.md` + `PROJECT.md`（≤ 200 行），按需再读 `DECISIONS.md` / `LEARNINGS.md` 或最新 1 份 Session。 |
-| **完成任务 / 切换 Agent 交接** | `更新记忆` / `update memory` / `交接` | 在 `sessions/YYYY-MM-DD/` 写入独立交接记录，并合并更新 `WORKING.md` 等共享文件。 |
-| **任务中断 / 临时暂停** | `先暂停，用 agent-memory 做好交接` | 记录未提交改动、失败测试与精确的 `Resume Point`，方便下一个 Agent 无缝续跑。 |
-| **长期整理与压缩** | `整理记忆` / `consolidate memory` / `压缩记忆` | 去重、将 `WORKING.md` 压回 80 行内、归档已取代决策（不删历史）、清理失效经验。 |
+| **新 Agent 接手 / 开工恢复** | 直接下达实质性开发任务，或说 `用 agent-memory 恢复上下文，然后继续……` | 默认只读 `WORKING.md` + `PROJECT.md`（合计 ≤ 8,500 字符），按需再读 `DECISIONS.md`、`LEARNINGS.md` 或检索 `sessions/INDEX.md`。 |
+| **完成任务 / 切换 Agent 交接** | `更新记忆` / `update memory` / `交接` | 写入 `sessions/YYYY-MM-DD/` 与 1 行 `sessions/INDEX.md`，更新对应 Track 并主动移出已归档项。 |
+| **任务中断 / 临时暂停** | `先暂停，用 agent-memory 做好交接` | 记录未提交改动、失败测试、带解除条件的暂停范围与精确 `Resume Point`，方便下一个 Agent 无缝续跑。 |
+| **长期整理与压缩** | `整理记忆` / `consolidate memory` / `压缩记忆` | 主动遗忘已归档状态、压回字符与条目预算、把旧决策迁入 `archive/DECISIONS-history.md`、清理失效经验。 |
+| **只读健康体检** | `检查记忆` / `audit memory` / `审计记忆` | 默认只读，全面检查预算膨胀、长单行、过期暂停指令、新旧决策冲突、重复抄写和 Worktree 可见性。 |
 
 > **可选强化**：如果希望所有 Agent 每次开工都更稳定地自动触发，可在项目 `AGENTS.md`（或全局规则文件）中加一行：
 > ```markdown
@@ -81,14 +82,17 @@ npx skills add INWLY/agent-memory -g
 
 ```text
 <project-root>/agent-memory/
-├── PROJECT.md       # ≤ 120 行：项目目标、架构、关键路径、技术栈、构建/测试命令与约束
-├── WORKING.md       # ≤ 80 行：当前焦点、进度、阻塞/待确认项、下一步与中断入口、最近 3-5 条索引
-├── DECISIONS.md     # Active 决策在上、Superseded 在下（DEC-YYYYMMDD-<slug>，不删历史）
-├── LEARNINGS.md     # ≤ 120 行：仅收录 [Verified] 的可复用排错经验与技术坑
-├── sessions/        # 按日追加的各 Agent 独立交接记录
+├── PROJECT.md                    # ≤ 5,000 字符 / 100 行：稳定项目目标、当前架构、关键路径、命令与约束
+├── WORKING.md                    # ≤ 3,500 字符 / 60 行：按 Active Tracks 组织的实时快照（已归档即移除）
+├── DECISIONS.md                  # ≤ 6,000 字符：仅保留 Active 决策（DEC-YYYYMMDD-<slug>）
+├── LEARNINGS.md                  # ≤ 8,000 字符 / 20 条：仅收录 [Verified] 可复用工程/方法论经验（不塞跑分）
+├── sessions/                     # 按日追加的独立交接记录 + 单行可检索索引
+│   ├── INDEX.md
 │   └── YYYY-MM-DD/
 │       └── HHMM-<agent>-<task-slug>.md
-└── experiments/     # 可选，仅在 ML / 科研 / 基准实验项目中创建
+├── archive/                      # 按需创建：存放被取代/归档的历史决策，不污染热读
+│   └── DECISIONS-history.md
+└── experiments/                  # 可选：仅当项目本身缺少原生实验报告（如 REPORT.md）时创建
     └── <experiment-slug>.md
 ```
 
