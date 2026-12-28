@@ -1,105 +1,53 @@
 # agent-memory
 
-一个遵循 **Agent Skills** 开放标准的纯指令型（Instruction-only）跨厂商项目共享记忆 Skill。所有运行规则集中在 [`skills/agent-memory/SKILL.md`](skills/agent-memory/SKILL.md)，不依赖数据库、MCP Server、后台服务、Hooks 或任何厂商专属机制。
+让不同厂商的 Agent，或同一工具里的两个对话窗口，接着做同一件事。它们读写项目里的 Markdown 笔记。只需一个 [SKILL.md](skills/agent-memory/SKILL.md)，无需运行脚本、安装依赖或启动服务。
 
-**核心目标**：让一个从未参与过该项目的 AI Agent，只需读取有限的 2 份短 Markdown 文件（默认 `WORKING.md` + `PROJECT.md`，合计 ≤ 8,500 字符），就能准确理解项目当前状态并无缝继续工作。
+## 安装
 
----
+把本仓库的 `skills/agent-memory/` 复制到各工具支持的 Skills 目录。如果工具都能读取 `~/.agents/skills/`，可以共用一份安装。
 
-## 安装与接入方式
+```text
+~/.agents/skills/agent-memory/SKILL.md
+```
 
-推荐安装在**用户级全局目录**：安装一次，本机所有项目和常用 Agent 都能直接识别。
+也可通过 Skills CLI 安装远端已发布的版本。
 
-### 方式一：直接和 Agent 对话安装（推荐）
-
-打开任意 Coding Agent，按需要发送其中一句即可：
-
-- **安装到通用用户级目录（推荐，多 Agent 共用）**：
-  ```text
-  请从 https://github.com/INWLY/agent-memory 安装 skills/agent-memory/，安装到 ~/.agents/skills/agent-memory/ 用户级目录
-  ```
-
-- **仅安装到当前 Agent 的目录**：
-  ```text
-  请从 https://github.com/INWLY/agent-memory 安装 skills/agent-memory/，安装到当前agent的 skills 目录
-  ```
-
-### 方式二：CLI 一键全局安装
-
-```bash
+```sh
 npx skills add INWLY/agent-memory -g
 ```
 
-### 方式三：手动复制安装
+是否自动加载取决于宿主。交接时可以直接点名 `agent-memory`。两个窗口必须能访问同一份项目笔记。安装同一个 Skill 不会自动同步不同电脑或独立克隆里的文件。
 
-将 `skills/agent-memory/` 复制到以下对应目录（完成后新开对话生效）：
+## 用两个窗口试一次
 
-| 安装目标 | 目标路径 |
-| :--- | :--- |
-| **通用用户级目录（推荐）** | `~/.agents/skills/agent-memory/` |
-| **Antigravity** | `~/.gemini/config/skills/agent-memory/` |
-| **Codex** | `~/.codex/skills/agent-memory/`（或 `~/.agents/skills/agent-memory/`） |
-| **Claude Code** | `~/.claude/skills/agent-memory/` |
-| **安装到本项目下** | `<project-root>/.agents/skills/agent-memory/`（随当前仓库共享） |
-| **其他 Agent** | 支持 Agent Skills 标准的工具（如 Gemini CLI、Pi 等）通常支持 `~/.agents/skills/agent-memory/` |
+在同一个项目中，先对窗口 A 说
 
----
+> 用 agent-memory 初始化记忆。我们决定导出 CSV 时保留原始列名，方便旧工具继续读取。下一步要验证中文列名。请做好交接。
 
-## 使用方式
+关掉窗口 A，在新窗口 B 说
 
-无需启动任何后台服务，直接在对话中触发即可：
+> 用 agent-memory 接手导出工作。只读告诉我上次做了什么决定、为什么、还有什么没验证。
 
-| 使用场景 | 你可以怎么说 | Agent 会做什么 |
-| :--- | :--- | :--- |
-| **首次初始化记忆** | `初始化记忆` / `init memory` / `创建项目记忆` | 分析项目文档、代码结构、配置与当前对话，在项目根目录生成 `agent-memory/`（不覆盖已有记忆）。 |
-| **新 Agent 接手 / 开工恢复** | 直接下达实质性开发任务，或说 `用 agent-memory 恢复上下文，然后继续……` | 默认只读 `WORKING.md` + `PROJECT.md`（合计 ≤ 8,500 字符），按需再读 `DECISIONS.md`、`LEARNINGS.md` 或检索 `sessions/INDEX.md`。 |
-| **完成任务 / 切换 Agent 交接** | `更新记忆` / `update memory` / `交接` | 写入 `sessions/YYYY-MM-DD/` 与 1 行 `sessions/INDEX.md`，更新对应 Track 并主动移出已归档项。 |
-| **任务中断 / 临时暂停** | `先暂停，用 agent-memory 做好交接` | 记录未提交改动、失败测试、带解除条件的暂停范围与精确 `Resume Point`，方便下一个 Agent 无缝续跑。 |
-| **长期整理与压缩** | `整理记忆` / `consolidate memory` / `压缩记忆` | 主动遗忘已归档状态、压回字符与条目预算、把旧决策迁入 `archive/DECISIONS-history.md`、清理失效经验。 |
-| **只读健康体检** | `检查记忆` / `audit memory` / `审计记忆` | 默认只读，全面检查预算膨胀、长单行、过期暂停指令、新旧决策冲突、重复抄写和 Worktree 可见性。 |
+窗口 B 应能解释保留列名的理由，并指出中文列名兼容性仍待验证。后续有实质进展时，Agent 会按约定更新笔记。切换窗口前也可以直接说“先暂停，写好交接”。
 
-> **可选强化**：如果希望所有 Agent 每次开工都更稳定地自动触发，可在项目 `AGENTS.md`（或全局规则文件）中加一行：
-> ```markdown
-> - Project memory lives in `agent-memory/`. Follow the `agent-memory` skill to read `WORKING.md` / `PROJECT.md` before substantive work and archive updates afterward.
-> ```
-
----
-
-## 目录结构
-
-### 本仓库结构
+## 项目里的笔记
 
 ```text
-.
-├── LICENSE
-├── README.md
-└── skills/
-    └── agent-memory/
-        └── SKILL.md
+agent-memory/
+├── WORKING.md      # 当前任务、阻塞点、下一步
+├── PROJECT.md      # 项目目标、约束和常用路径
+├── DECISIONS.md    # 仍有效的决定及理由
+├── LEARNINGS.md    # 已验证、可复用的经验
+└── sessions/       # 首次交接时创建，每次交接单独写一份
+    └── YYYY-MM-DD/HHMM-agent-topic.md
 ```
 
-### 目标项目生成的记忆目录
+开工先读前两份，按需查找决策、经验和相关交接。已完成的工作移出 `WORKING.md`，实验细节链接到原始报告。字符预算由 Agent 自查。
 
-```text
-<project-root>/agent-memory/
-├── PROJECT.md                    # ≤ 5,000 字符 / 100 行：稳定项目目标、当前架构、关键路径、命令与约束
-├── WORKING.md                    # ≤ 3,500 字符 / 60 行：按 Active Tracks 组织的实时快照（已归档即移除）
-├── DECISIONS.md                  # ≤ 6,000 字符：仅保留 Active 决策（DEC-YYYYMMDD-<slug>）
-├── LEARNINGS.md                  # ≤ 8,000 字符 / 20 条：仅收录 [Verified] 可复用工程/方法论经验（不塞跑分）
-├── sessions/                     # 按日追加的独立交接记录 + 单行可检索索引
-│   ├── INDEX.md
-│   └── YYYY-MM-DD/
-│       └── HHMM-<agent>-<task-slug>.md
-├── archive/                      # 按需创建：存放被取代/归档的历史决策，不污染热读
-│   └── DECISIONS-history.md
-└── experiments/                  # 可选：仅当项目本身缺少原生实验报告（如 REPORT.md）时创建
-    └── <experiment-slug>.md
-```
+**并行时没有写锁。** 多个窗口各写独立交接，由一个窗口合并共享笔记。使用 Git worktree 时先确认笔记位置。未跟踪的文件不会通过 Git 自动出现在其他工作树，纳入版本控制的副本则可能随分支不同。
 
-> 所有具体行为规则与模板均以 [`skills/agent-memory/SKILL.md`](skills/agent-memory/SKILL.md) 为唯一权威定义。
+## 从旧版切换
 
----
+先让仍在写入的旧窗口完成交接，再把各工具的 Skill 安装目录换成单文件版。保留项目里的 `agent-memory/`，无需迁移或删除历史。若旧版还有 `pending/` 记录，先核对相关交接，再由一个窗口把仍有效的内容补入共享笔记。新版不再维护队列、锁或 `sessions/INDEX.md`，也不提供旧版命令和自动重试。
 
-## License
-
-[MIT](LICENSE)
+[MIT License](LICENSE)
